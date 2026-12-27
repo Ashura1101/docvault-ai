@@ -56,19 +56,19 @@ export function AuthForm({ mode }: AuthFormProps) {
   }
 
   return (
-    <div className="grid min-h-screen bg-[#F9F9F8] lg:grid-cols-12">
-      {/* Left dark Swiss editorial column */}
-      <aside className="bg-editorial-grid-dark relative hidden flex-col justify-between overflow-hidden bg-[#09090B] p-10 text-white lg:col-span-5 lg:flex xl:p-12">
+    <div className="grid min-h-screen bg-[#09090B] lg:grid-cols-12">
+      {/* Left dark Obsidian column */}
+      <aside className="bg-editorial-grid-dark relative hidden flex-col justify-between overflow-hidden border-r border-white/[0.08] bg-[#09090B] p-10 text-white lg:col-span-6 lg:flex xl:col-span-5 xl:p-12">
         <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-sky-500/10 blur-3xl" />
 
         {/* Brand Header */}
         <div className="relative z-10 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white text-zinc-950">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
               <ShieldCheck className="h-5 w-5" />
             </div>
-            <span className="text-base font-semibold tracking-tight text-white">
+            <span className="text-base font-semibold tracking-tight text-zinc-100">
               DocVault AI
             </span>
           </div>
@@ -84,7 +84,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             <p className="font-mono text-[11px] uppercase tracking-widest text-zinc-400">
               Bóveda documental multi-tenant
             </p>
-            <h1 className="text-3xl font-semibold leading-[1.15] tracking-tight text-white xl:text-[34px]">
+            <h1 className="text-3xl font-semibold leading-[1.15] tracking-tight text-zinc-100 xl:text-[34px]">
               Documentos complejos a Markdown limpio, sin gastar tokens.
             </h1>
             <p className="max-w-md text-sm leading-relaxed text-zinc-400">
@@ -99,7 +99,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                 <FileCode2 className="h-3.5 w-3.5" />
               </span>
               <span>
-                <strong className="font-medium text-white">Extracción 0-Tokens:</strong>{" "}
+                <strong className="font-medium text-zinc-100">Extracción 0-Tokens:</strong>{" "}
                 parseo estructural con métricas exactas de ahorro en{" "}
                 <code className="font-mono text-zinc-200">tiktoken</code>.
               </span>
@@ -109,23 +109,23 @@ export function AuthForm({ mode }: AuthFormProps) {
                 <ShieldCheck className="h-3.5 w-3.5" />
               </span>
               <span>
-                <strong className="font-medium text-white">Seguridad por diseño:</strong>{" "}
+                <strong className="font-medium text-zinc-100">Seguridad por diseño:</strong>{" "}
                 Magic Bytes, bloqueo de macros VBA, PII Redaction y Row Level Security.
               </span>
             </li>
             <li className="flex items-start gap-3">
-              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 text-blue-400">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/5 text-sky-400">
                 <Database className="h-3.5 w-3.5" />
               </span>
               <span>
-                <strong className="font-medium text-white">RAG Top-4 verificable:</strong>{" "}
+                <strong className="font-medium text-zinc-100">RAG Top-4 verificable:</strong>{" "}
                 búsqueda coseno en <code className="font-mono text-zinc-200">pgvector</code> con citas por fragmento.
               </span>
             </li>
           </ul>
 
           {/* Specimen card */}
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/80 p-4 backdrop-blur">
+          <div className="rounded-2xl border border-white/10 bg-[#131318]/90 p-4 backdrop-blur">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-zinc-200">
@@ -159,7 +159,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               <span className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-zinc-300">
                 Magic Bytes OK
               </span>
-              <span className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-blue-300">
+              <span className="rounded border border-white/10 bg-white/5 px-2 py-0.5 text-sky-300">
                 RLS Aislado
               </span>
             </div>
@@ -173,17 +173,19 @@ export function AuthForm({ mode }: AuthFormProps) {
         </div>
       </aside>
 
-      {/* Right light high-contrast auth column */}
-      <main className="flex flex-col items-center justify-center px-5 py-10 sm:px-8 lg:col-span-7">
-        <div className="w-full max-w-[420px] animate-fade-in">
+      {/* Right dark auth column */}
+      <main className="relative flex flex-col items-center justify-center overflow-hidden bg-[#0B0B0F] px-5 py-10 sm:px-8 lg:col-span-6 xl:col-span-7">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.08),transparent_70%)]" />
+
+        <div className="relative z-10 w-full max-w-[420px] animate-fade-in">
           {/* Mobile brand header */}
           <div className="mb-6 flex items-center justify-between lg:hidden">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-950 text-white">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold tracking-tight text-zinc-950">
+                <p className="text-sm font-semibold tracking-tight text-zinc-100">
                   DocVault AI
                 </p>
                 <p className="font-mono text-[10px] text-zinc-500">
@@ -193,15 +195,15 @@ export function AuthForm({ mode }: AuthFormProps) {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-zinc-200/90 bg-white p-7 shadow-editorial-md sm:p-8">
+          <div className="rounded-2xl border border-white/10 bg-[#131318] p-7 shadow-obsidian-lg sm:p-8">
             {/* Mode Switch Tabs */}
-            <div className="mb-6 grid grid-cols-2 rounded-xl border border-zinc-200 bg-zinc-50 p-1">
+            <div className="mb-6 grid grid-cols-2 rounded-xl border border-white/[0.08] bg-[#0B0B0E] p-1">
               <Link
                 href="/login"
                 className={`rounded-lg py-1.5 text-center text-xs font-medium transition ${
                   !isRegister
-                    ? "bg-white text-zinc-950 shadow-editorial"
-                    : "text-zinc-500 hover:text-zinc-900"
+                    ? "bg-white/10 text-white shadow-obsidian"
+                    : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
                 Iniciar sesión
@@ -210,8 +212,8 @@ export function AuthForm({ mode }: AuthFormProps) {
                 href="/register"
                 className={`rounded-lg py-1.5 text-center text-xs font-medium transition ${
                   isRegister
-                    ? "bg-white text-zinc-950 shadow-editorial"
-                    : "text-zinc-500 hover:text-zinc-900"
+                    ? "bg-white/10 text-white shadow-obsidian"
+                    : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
                 Crear cuenta
@@ -219,10 +221,10 @@ export function AuthForm({ mode }: AuthFormProps) {
             </div>
 
             <div className="mb-6">
-              <h2 className="text-xl font-semibold tracking-tight text-zinc-950">
+              <h2 className="text-xl font-semibold tracking-tight text-zinc-100">
                 {isRegister ? "Crea tu bóveda privada" : "Bienvenido de nuevo"}
               </h2>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="mt-1 text-xs text-zinc-400">
                 {isRegister
                   ? "Espacio aislado por usuario con cifrado JWT y Row Level Security."
                   : "Accede a tus documentos extraídos y tu asistente RAG privado."}
@@ -233,12 +235,12 @@ export function AuthForm({ mode }: AuthFormProps) {
               <div>
                 <label
                   htmlFor="email"
-                  className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-zinc-500"
+                  className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-zinc-400"
                 >
                   Correo electrónico
                 </label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+                  <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
                   <input
                     id="email"
                     type="email"
@@ -247,7 +249,7 @@ export function AuthForm({ mode }: AuthFormProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="nombre@empresa.com"
-                    className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-9 pr-3 text-sm text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10"
+                    className="w-full rounded-xl border border-white/10 bg-[#0B0B0E] py-2.5 pl-9 pr-3 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
                   />
                 </div>
               </div>
@@ -256,18 +258,18 @@ export function AuthForm({ mode }: AuthFormProps) {
                 <div className="mb-1.5 flex items-center justify-between">
                   <label
                     htmlFor="password"
-                    className="block text-[11px] font-medium uppercase tracking-wider text-zinc-500"
+                    className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400"
                   >
                     Contraseña
                   </label>
                   {isRegister && (
-                    <span className="font-mono text-[11px] text-zinc-400">
+                    <span className="font-mono text-[11px] text-zinc-500">
                       Mín. 8 caracteres
                     </span>
                   )}
                 </div>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
+                  <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
                   <input
                     id="password"
                     type={showPassword ? "text" : "password"}
@@ -278,13 +280,13 @@ export function AuthForm({ mode }: AuthFormProps) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-xl border border-zinc-200 bg-white py-2.5 pl-9 pr-10 text-sm text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:border-zinc-950 focus:ring-2 focus:ring-zinc-950/10"
+                    className="w-full rounded-xl border border-white/10 bg-[#0B0B0E] py-2.5 pl-9 pr-10 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/15"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
-                    className="absolute right-2.5 top-2 rounded-md p-1 text-zinc-400 transition hover:text-zinc-700"
+                    className="absolute right-2.5 top-2 rounded-md p-1 text-zinc-500 transition hover:text-zinc-300"
                   >
                     {showPassword ? (
                       <EyeOff className="h-4 w-4" />
@@ -298,7 +300,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               {error && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700"
+                  className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-300"
                 >
                   {error}
                 </div>
@@ -307,7 +309,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#09090B] py-2.5 text-sm font-medium text-white shadow-editorial transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-zinc-950 shadow-glow-emerald transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -323,18 +325,18 @@ export function AuthForm({ mode }: AuthFormProps) {
               </button>
             </form>
 
-            <p className="mt-6 text-center text-xs text-zinc-500">
+            <p className="mt-6 text-center text-xs text-zinc-400">
               {isRegister ? "¿Ya tienes cuenta? " : "¿Aún no tienes cuenta? "}
               <Link
                 href={isRegister ? "/login" : "/register"}
-                className="font-semibold text-zinc-950 underline-offset-4 hover:underline"
+                className="font-semibold text-emerald-400 underline-offset-4 hover:text-emerald-300 hover:underline"
               >
                 {isRegister ? "Inicia sesión" : "Regístrate aquí"}
               </Link>
             </p>
           </div>
 
-          <p className="mt-4 text-center font-mono text-[11px] text-zinc-400">
+          <p className="mt-4 text-center font-mono text-[11px] text-zinc-500">
             Aislamiento RLS por usuario · Validación Magic Bytes · Cero texto expuesto sin permiso
           </p>
         </div>

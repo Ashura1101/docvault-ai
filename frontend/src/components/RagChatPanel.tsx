@@ -56,7 +56,7 @@ function renderInlineTokens(text: string): ReactNode[] {
   return text.split(INLINE_TOKEN_RE).map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={idx} className="font-semibold text-zinc-950">
+        <strong key={idx} className="font-semibold text-white">
           {part.slice(2, -2)}
         </strong>
       );
@@ -65,7 +65,7 @@ function renderInlineTokens(text: string): ReactNode[] {
       return (
         <code
           key={idx}
-          className="rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[11px] text-zinc-900"
+          className="rounded border border-white/10 bg-[#1B1B24] px-1.5 py-0.5 font-mono text-[11px] text-emerald-300"
         >
           {part.slice(1, -1)}
         </code>
@@ -75,7 +75,7 @@ function renderInlineTokens(text: string): ReactNode[] {
       return (
         <span
           key={idx}
-          className="mx-0.5 inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-medium text-blue-700"
+          className="mx-0.5 inline-flex items-center rounded-md border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[10px] font-medium text-sky-300"
         >
           {part.slice(1, -1)}
         </span>
@@ -276,13 +276,13 @@ export function RagChatPanel({
   return (
     <div className="space-y-4">
       {/* Controls & Privacy Bar */}
-      <div className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-editorial">
+      <div className="rounded-2xl border border-white/[0.08] bg-[#131318] p-4 shadow-obsidian">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-wrap items-end gap-3">
             <div>
               <label
                 htmlFor="doc-scope"
-                className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-zinc-500"
+                className="mb-1.5 block text-[11px] font-medium uppercase tracking-wider text-zinc-400"
               >
                 Alcance vectorial
               </label>
@@ -290,7 +290,7 @@ export function RagChatPanel({
                 id="doc-scope"
                 value={selectedDocId}
                 onChange={(e) => setSelectedDocId(e.target.value)}
-                className="rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-900 outline-none transition focus:border-zinc-950"
+                className="rounded-xl border border-white/10 bg-[#0B0B0E] px-3 py-2 text-xs font-medium text-zinc-100 outline-none transition focus:border-emerald-500/60"
               >
                 <option value="all">
                   Todos mis documentos indexados ({indexedCount})
@@ -312,20 +312,20 @@ export function RagChatPanel({
               onClick={() => setRedactPii((prev) => !prev)}
               className={`inline-flex items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
                 redactPii
-                  ? "border-emerald-200 bg-emerald-50/70 text-emerald-900"
-                  : "border-zinc-200 bg-zinc-50 text-zinc-700 hover:bg-zinc-100"
+                  ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-300"
+                  : "border-white/10 bg-[#0B0B0E] text-zinc-400 hover:border-white/20 hover:text-zinc-200"
               }`}
             >
               <EyeOff
                 className={`h-3.5 w-3.5 ${
-                  redactPii ? "text-emerald-600" : "text-zinc-400"
+                  redactPii ? "text-emerald-400" : "text-zinc-500"
                 }`}
               />
               <span>Enmascarar PII</span>
               <span
                 aria-hidden="true"
                 className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors ${
-                  redactPii ? "bg-emerald-600" : "bg-zinc-300"
+                  redactPii ? "bg-emerald-500" : "bg-zinc-700"
                 }`}
               >
                 <span
@@ -338,9 +338,9 @@ export function RagChatPanel({
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-2 font-mono text-xs text-zinc-700">
+            <div className="rounded-xl border border-white/10 bg-[#0B0B0E] px-3 py-2 font-mono text-xs text-zinc-300">
               Tokens sesión:{" "}
-              <span className="font-semibold tabular-nums text-zinc-950">
+              <span className="font-semibold tabular-nums text-white">
                 {sessionTokensUsed.toLocaleString()}
               </span>
             </div>
@@ -349,7 +349,7 @@ export function RagChatPanel({
               <button
                 type="button"
                 onClick={handleClearSession}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#191920] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Limpiar
@@ -361,9 +361,9 @@ export function RagChatPanel({
         {/* Indexing callout if selected doc or any doc isn't indexed yet */}
         {((selectedDoc && !selectedDoc.is_indexed) ||
           (selectedDocId === "all" && unindexedDocs.length > 0)) && (
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200/90 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950">
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200">
             <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 shrink-0 text-amber-600" />
+              <Database className="h-4 w-4 shrink-0 text-amber-400" />
               <span>
                 {selectedDoc
                   ? `"${selectedDoc.filename}" aún no tiene vectores en pgvector.`
@@ -374,7 +374,7 @@ export function RagChatPanel({
               type="button"
               disabled={isIndexing}
               onClick={() => handleIndexTarget(selectedDoc?.id)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#09090B] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-zinc-800 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-amber-300 disabled:opacity-60"
             >
               {isIndexing ? (
                 <>
@@ -383,7 +383,7 @@ export function RagChatPanel({
                 </>
               ) : (
                 <>
-                  <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                  <Sparkles className="h-3.5 w-3.5" />
                   Indexar para RAG
                 </>
               )}
@@ -393,17 +393,17 @@ export function RagChatPanel({
       </div>
 
       {/* Chat Messages Area */}
-      <div className="flex min-h-[460px] flex-col justify-between overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-editorial">
+      <div className="flex min-h-[460px] flex-col justify-between overflow-hidden rounded-2xl border border-white/[0.08] bg-[#131318] shadow-obsidian">
         <div className="editorial-scroll max-h-[500px] flex-1 space-y-5 overflow-y-auto p-5">
           {turns.length === 0 ? (
-            <div className="bg-editorial-grid-light rounded-2xl border border-dashed border-zinc-200 px-5 py-12 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#09090B] text-white shadow-editorial">
+            <div className="bg-vault-dots rounded-2xl border border-dashed border-white/10 bg-[#0B0B0E]/60 px-5 py-12 text-center">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
                 <Bot className="h-5 w-5" />
               </div>
-              <h3 className="mt-3.5 text-sm font-semibold tracking-tight text-zinc-950">
+              <h3 className="mt-3.5 text-sm font-semibold tracking-tight text-zinc-100">
                 Asistente RAG Privado
               </h3>
-              <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-zinc-500">
+              <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-zinc-400">
                 Recupera únicamente los 4 fragmentos más relevantes de tus propios
                 documentos aislados por usuario y responde citando documento y número
                 de fragmento.
@@ -416,7 +416,7 @@ export function RagChatPanel({
                     type="button"
                     disabled={documents.length === 0 || isSending}
                     onClick={() => setQuestion(suggestion)}
-                    className="rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-[11px] font-medium text-zinc-700 shadow-sm transition hover:border-zinc-400 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-full border border-white/10 bg-[#0B0B0E] px-3 py-1.5 text-[11px] font-medium text-zinc-300 transition hover:border-emerald-500/40 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {suggestion}
                   </button>
@@ -438,7 +438,7 @@ export function RagChatPanel({
                   }`}
                 >
                   {turn.role === "assistant" && (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#09090B] text-white shadow-editorial">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
                       <Bot className="h-4 w-4" />
                     </div>
                   )}
@@ -446,8 +446,8 @@ export function RagChatPanel({
                   <div
                     className={`max-w-[85%] space-y-3 rounded-2xl px-4 py-3 text-xs leading-relaxed ${
                       turn.role === "user"
-                        ? "rounded-tr-sm bg-[#09090B] text-white shadow-editorial"
-                        : "rounded-tl-sm border border-zinc-200/90 bg-[#FAFAFA] text-zinc-800"
+                        ? "rounded-tr-sm border border-white/10 bg-zinc-800/95 text-zinc-100"
+                        : "rounded-tl-sm border border-white/[0.08] bg-[#0F0F14] text-zinc-200"
                     }`}
                   >
                     {turn.role === "assistant" ? (
@@ -457,10 +457,10 @@ export function RagChatPanel({
                     )}
 
                     {turn.role === "assistant" && (
-                      <div className="space-y-2.5 border-t border-zinc-200/80 pt-2.5">
-                        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px] text-zinc-500">
+                      <div className="space-y-2.5 border-t border-white/[0.08] pt-2.5">
+                        <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px] text-zinc-400">
                           {typeof turn.tokens_used === "number" && (
-                            <span className="rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-medium tabular-nums text-zinc-800">
+                            <span className="rounded-md border border-white/[0.08] bg-[#16161D] px-2 py-0.5 font-medium tabular-nums text-zinc-200">
                               {turn.tokens_used.toLocaleString()} tokens
                               {hasTokenBreakdown
                                 ? ` (prompt ${turn.prompt_tokens} + resp ${turn.completion_tokens})`
@@ -468,12 +468,12 @@ export function RagChatPanel({
                             </span>
                           )}
                           {hasProviderInfo && (
-                            <span className="rounded-md border border-zinc-200 bg-white px-2 py-0.5 text-zinc-600">
+                            <span className="rounded-md border border-white/[0.08] bg-[#16161D] px-2 py-0.5 text-zinc-300">
                               {[turn.provider, turn.model].filter(Boolean).join(" · ")}
                             </span>
                           )}
                           {turn.pii_redacted && (
-                            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-medium text-emerald-700">
+                            <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-medium text-emerald-300">
                               <ShieldCheck className="h-3 w-3" />
                               PII protegido ({turn.pii_redactions_count ?? 0} máscaras)
                             </span>
@@ -482,7 +482,7 @@ export function RagChatPanel({
 
                         {turn.sources && turn.sources.length > 0 && (
                           <div className="space-y-2">
-                            <p className="text-[11px] font-semibold tracking-tight text-zinc-700">
+                            <p className="text-[11px] font-semibold tracking-tight text-zinc-300">
                               Fuentes citadas (Top {turn.sources.length})
                             </p>
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -494,24 +494,24 @@ export function RagChatPanel({
                                 return (
                                   <div
                                     key={`${src.document_id}-${src.chunk_index}-${idx}`}
-                                    className="rounded-xl border border-zinc-200/90 bg-white p-2.5 shadow-sm"
+                                    className="rounded-xl border border-white/[0.08] bg-[#15151C] p-2.5"
                                   >
-                                    <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-zinc-900">
+                                    <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-zinc-100">
                                       <span className="flex min-w-0 items-center gap-1.5 truncate">
-                                        <FileText className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+                                        <FileText className="h-3.5 w-3.5 shrink-0 text-sky-400" />
                                         <span className="truncate">{src.filename}</span>
                                       </span>
-                                      <span className="shrink-0 rounded border border-blue-200 bg-blue-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-blue-700">
+                                      <span className="shrink-0 rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-sky-300">
                                         #{src.chunk_index} · {similarityPct}%
                                       </span>
                                     </div>
-                                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-zinc-100">
+                                    <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-zinc-800">
                                       <div
-                                        className="h-full rounded-full bg-blue-600"
+                                        className="h-full rounded-full bg-sky-400"
                                         style={{ width: `${similarityPct}%` }}
                                       />
                                     </div>
-                                    <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-zinc-500">
+                                    <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-zinc-400">
                                       {src.excerpt}
                                     </p>
                                   </div>
@@ -525,7 +525,7 @@ export function RagChatPanel({
                   </div>
 
                   {turn.role === "user" && (
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-100 text-zinc-700">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#191920] text-zinc-300">
                       <UserIcon className="h-4 w-4" />
                     </div>
                   )}
@@ -536,11 +536,11 @@ export function RagChatPanel({
 
           {isSending && (
             <div className="animate-fade-in flex justify-start gap-3">
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#09090B] text-white shadow-editorial">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400">
                 <Bot className="h-4 w-4" />
               </div>
-              <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-zinc-200/90 bg-[#FAFAFA] px-4 py-3 text-xs text-zinc-600">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-900" />
+              <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-white/[0.08] bg-[#0F0F14] px-4 py-3 text-xs text-zinc-300">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
                 Buscando fragmentos en pgvector y redactando respuesta...
               </div>
             </div>
@@ -552,16 +552,16 @@ export function RagChatPanel({
         {error && (
           <div
             role="alert"
-            className="mx-5 mb-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800"
+            className="mx-5 mb-3 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
           >
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
             <span>{error}</span>
           </div>
         )}
 
         <form
           onSubmit={handleSubmit}
-          className="flex items-center gap-2 border-t border-zinc-200/90 bg-zinc-50/70 p-3"
+          className="flex items-center gap-2 border-t border-white/[0.08] bg-[#0E0E12] p-3"
         >
           <input
             type="text"
@@ -573,12 +573,12 @@ export function RagChatPanel({
                 : "Haz una pregunta sobre tus documentos privados..."
             }
             disabled={isSending || documents.length === 0}
-            className="flex-1 rounded-xl border border-zinc-200 bg-white px-3.5 py-2.5 text-xs text-zinc-950 shadow-sm outline-none transition placeholder:text-zinc-400 focus:border-zinc-950 disabled:bg-zinc-100 disabled:opacity-60"
+            className="flex-1 rounded-xl border border-white/10 bg-[#09090B] px-3.5 py-2.5 text-xs text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-emerald-500/60 disabled:opacity-50"
           />
           <button
             type="submit"
             disabled={isSending || !question.trim() || documents.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#09090B] px-4 py-2.5 text-xs font-medium text-white shadow-editorial transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-zinc-950 shadow-glow-emerald transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSending ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />

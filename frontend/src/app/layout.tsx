@@ -25,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen bg-[#F9F9F8] font-sans text-zinc-950 antialiased selection:bg-zinc-900 selection:text-white">
+      <body className="min-h-screen bg-[#09090B] font-sans text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
         {children}
       </body>
     </html>

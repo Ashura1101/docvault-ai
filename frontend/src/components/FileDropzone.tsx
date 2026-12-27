@@ -72,15 +72,15 @@ export function FileDropzone({
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
         onClick={() => !isExtracting && inputRef.current?.click()}
-        className={`bg-editorial-grid-light group relative cursor-pointer overflow-hidden rounded-2xl border border-dashed p-7 text-center shadow-editorial transition sm:p-8 ${
+        className={`bg-vault-dots group relative cursor-pointer overflow-hidden rounded-2xl border border-dashed p-7 text-center shadow-obsidian transition sm:p-8 ${
           isDragging
-            ? "border-zinc-950 bg-zinc-100/90 ring-2 ring-zinc-950/10"
-            : "border-zinc-300 bg-white hover:border-zinc-400 hover:bg-zinc-50/70"
+            ? "border-emerald-400 bg-emerald-500/[0.08] ring-2 ring-emerald-500/20"
+            : "border-white/15 bg-[#131318] hover:border-emerald-500/45 hover:bg-[#16161D]"
         } ${isExtracting ? "pointer-events-none opacity-85" : ""}`}
       >
         {isExtracting && (
-          <div className="absolute inset-x-0 top-0 h-1 overflow-hidden bg-zinc-100">
-            <div className="h-full w-2/5 animate-indeterminate rounded-full bg-[#09090B]" />
+          <div className="absolute inset-x-0 top-0 h-1 overflow-hidden bg-white/5">
+            <div className="h-full w-2/5 animate-indeterminate rounded-full bg-emerald-400" />
           </div>
         )}
 
@@ -92,15 +92,15 @@ export function FileDropzone({
           onChange={handleInputChange}
         />
 
-        <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 shadow-editorial transition group-hover:border-zinc-950 group-hover:bg-[#09090B] group-hover:text-white">
+        <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-[#0B0B0E] text-zinc-300 shadow-obsidian transition group-hover:border-emerald-500/40 group-hover:bg-emerald-500/15 group-hover:text-emerald-300">
           {isExtracting ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
+            <Loader2 className="h-5 w-5 animate-spin text-emerald-400" />
           ) : (
             <FileUp className="h-5 w-5" />
           )}
         </div>
 
-        <p className="text-sm font-semibold tracking-tight text-zinc-950">
+        <p className="text-sm font-semibold tracking-tight text-zinc-100">
           {isExtracting
             ? "Validando magic bytes y extrayendo Markdown limpio..."
             : "Arrastra tu documento aquí o haz clic para seleccionarlo"}
@@ -110,15 +110,15 @@ export function FileDropzone({
           {FORMAT_LABELS.map((fmt) => (
             <span
               key={fmt}
-              className="rounded-md border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-700 shadow-sm"
+              className="rounded-md border border-white/10 bg-[#0B0B0E] px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-300"
             >
               {fmt}
             </span>
           ))}
         </div>
 
-        <p className="mt-3 inline-flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-zinc-500">
-          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+        <p className="mt-3 inline-flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-zinc-400">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
           <span>Máximo 10 MB · Verificación real de firma binaria y bloqueo de macros VBA</span>
         </p>
       </div>
@@ -126,16 +126,16 @@ export function FileDropzone({
       {displayedError && (
         <div
           role="alert"
-          className="animate-fade-in flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 shadow-editorial"
+          className="animate-fade-in flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs text-rose-200 shadow-obsidian"
         >
           {error ? (
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
           ) : (
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
           )}
           <div>
-            <p className="font-semibold text-rose-950">Archivo rechazado</p>
-            <p className="mt-0.5 text-rose-700">{displayedError}</p>
+            <p className="font-semibold text-rose-100">Archivo rechazado</p>
+            <p className="mt-0.5 text-rose-300">{displayedError}</p>
           </div>
         </div>
       )}

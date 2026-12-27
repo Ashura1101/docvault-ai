@@ -9,18 +9,20 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        canvas: "#F9F9F8",
-        ink: "#09090B",
+        obsidian: "#09090B",
+        surface: "#131318",
+        panel: "#0E0E12",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        editorial:
-          "0 1px 2px 0 rgba(9, 9, 11, 0.04), 0 1px 3px 0 rgba(9, 9, 11, 0.03)",
-        "editorial-md":
-          "0 4px 16px -2px rgba(9, 9, 11, 0.06), 0 2px 6px -2px rgba(9, 9, 11, 0.04)",
+        obsidian:
+          "0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04)",
+        "obsidian-lg":
+          "0 16px 40px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06)",
+        "glow-emerald": "0 0 28px -8px rgba(16, 185, 129, 0.35)",
       },
       keyframes: {
         "fade-in": {

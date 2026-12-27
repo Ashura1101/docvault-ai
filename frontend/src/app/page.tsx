@@ -6,6 +6,7 @@ import {
   Database,
   FileCode2,
   Loader2,
+  LogOut,
   MessageSquareText,
   Shield,
   ShieldCheck,
@@ -155,15 +156,16 @@ export default function DashboardPage() {
     (acc, doc) => acc + doc.estimated_tokens_saved,
     0
   );
+  const userInitial = user?.email ? user.email.trim().charAt(0).toUpperCase() : "U";
 
   if (isInitializing) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F9F9F8]">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#09090B] text-white shadow-editorial">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#09090B]">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 shadow-obsidian">
           <ShieldCheck className="h-5 w-5" />
         </div>
-        <div className="flex items-center gap-2 text-xs font-medium text-zinc-600">
-          <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-900" />
+        <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
           Cargando bóveda segura...
         </div>
       </div>
@@ -171,93 +173,208 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F9F9F8]">
-      <Navbar
-        userEmail={user?.email ?? null}
-        onLogout={handleLogout}
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        indexedCount={indexedCount}
-      />
+    <div className="min-h-screen bg-[#09090B] text-zinc-100 lg:flex">
+      {/* Desktop Dark Sidebar */}
+      <aside className="hidden border-r border-white/[0.08] bg-[#0E0E12] lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-80 lg:shrink-0 lg:flex-col">
+        {/* Sidebar Brand */}
+        <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 shadow-obsidian">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold tracking-tight text-zinc-100">
+                DocVault AI
+              </p>
+              <p className="font-mono text-[10px] text-zinc-500">
+                0-Tokens · RAG Privado
+              </p>
+            </div>
+          </div>
+          <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
+            RLS
+          </span>
+        </div>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:py-8">
-        {/* Mobile Tab Switcher */}
-        <div className="mb-5 grid grid-cols-2 rounded-xl border border-zinc-200/90 bg-white p-1 shadow-editorial md:hidden">
+        {/* Workspace Module Navigation */}
+        <nav aria-label="Módulos principales" className="space-y-1 px-3 pt-3">
           <button
             type="button"
             onClick={() => setActiveTab("extract")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
+            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition ${
               activeTab === "extract"
-                ? "bg-[#09090B] text-white"
-                : "text-zinc-600 hover:text-zinc-950"
+                ? "border border-white/10 bg-white/[0.08] text-white shadow-obsidian"
+                : "border border-transparent text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
             }`}
           >
-            <FileCode2 className="h-3.5 w-3.5" />
-            Extractor 0-Tokens
+            <span className="flex items-center gap-2.5">
+              <FileCode2
+                className={`h-4 w-4 ${
+                  activeTab === "extract" ? "text-emerald-400" : "text-zinc-500"
+                }`}
+              />
+              Extractor 0-Tokens
+            </span>
           </button>
+
           <button
             type="button"
             onClick={() => setActiveTab("chat")}
-            className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
+            className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition ${
               activeTab === "chat"
-                ? "bg-[#09090B] text-white"
-                : "text-zinc-600 hover:text-zinc-950"
+                ? "border border-white/10 bg-white/[0.08] text-white shadow-obsidian"
+                : "border border-transparent text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200"
             }`}
           >
-            <MessageSquareText className="h-3.5 w-3.5" />
-            Chat RAG ({indexedCount})
+            <span className="flex items-center gap-2.5">
+              <MessageSquareText
+                className={`h-4 w-4 ${
+                  activeTab === "chat" ? "text-sky-400" : "text-zinc-500"
+                }`}
+              />
+              Chat RAG Privado
+            </span>
+            {indexedCount > 0 && (
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-emerald-300">
+                {indexedCount}
+              </span>
+            )}
           </button>
+        </nav>
+
+        <div className="my-3 border-t border-white/[0.06]" />
+
+        {/* Private Vault History inside Sidebar */}
+        <div className="min-h-0 flex-1 px-3 pb-3">
+          <DocumentHistory
+            variant="sidebar"
+            documents={documents}
+            selectedId={selectedDoc?.id ?? null}
+            onSelect={handleSelectDocument}
+            onDelete={handleDeleteDocument}
+          />
         </div>
 
-        {/* Workspace Editorial Header */}
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-zinc-200/80 pb-5">
-          <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-              {activeTab === "extract"
-                ? "Pipeline de extracción local"
-                : "Consulta vectorial multi-tenant"}
-            </p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-950">
-              {activeTab === "extract"
-                ? "Extractor 0-Tokens"
-                : "Preguntar a mis documentos"}
-            </h1>
-            <p className="mt-1 text-xs text-zinc-500">
-              {activeTab === "extract"
-                ? "Normaliza documentos corporativos a Markdown estructurado antes de enviarlos a un LLM."
-                : "Recupera Top-4 fragmentos en pgvector aislados por usuario con citas verificables."}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {activeTab === "extract" && documents.length > 0 && (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-200/90 bg-emerald-50/80 px-3 py-1.5 text-xs">
-                <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-                <span className="text-emerald-900">
-                  Ahorro acumulado:{" "}
-                  <strong className="font-mono font-semibold tabular-nums">
-                    {totalSavedTokens.toLocaleString()}
-                  </strong>{" "}
-                  tokens
-                </span>
+        {/* User Footer */}
+        {user?.email && (
+          <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] bg-[#0B0B0F] p-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/15 font-mono text-xs font-semibold text-emerald-300">
+                {userInitial}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-medium text-zinc-200" title={user.email}>
+                  {user.email}
+                </p>
+                <p className="font-mono text-[10px] text-zinc-500">Sesión JWT activa</p>
               </div>
-            )}
+            </div>
 
-            {activeTab === "chat" && (
-              <div className="inline-flex items-center gap-2 rounded-xl border border-zinc-200/90 bg-white px-3 py-1.5 text-xs text-zinc-700 shadow-editorial">
-                <Database className="h-3.5 w-3.5 text-blue-600" />
-                <span className="font-mono tabular-nums">
-                  {indexedCount}/{documents.length}
-                </span>
-                <span>documentos indexados</span>
-              </div>
-            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Cerrar sesión"
+              aria-label="Cerrar sesión"
+              className="rounded-lg border border-white/10 bg-[#131318] p-2 text-zinc-400 transition hover:border-white/20 hover:bg-[#191920] hover:text-white"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
           </div>
+        )}
+      </aside>
+
+      {/* Main Workspace Area */}
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.08),transparent_70%)]" />
+
+        {/* Mobile / Tablet Top Navbar */}
+        <div className="lg:hidden">
+          <Navbar
+            userEmail={user?.email ?? null}
+            onLogout={handleLogout}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            indexedCount={indexedCount}
+          />
         </div>
 
-        {/* Main 12-col Grid */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-8">
+        <main className="relative z-10 mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {/* Mobile Tab Switcher */}
+          <div className="mb-5 grid grid-cols-2 rounded-xl border border-white/[0.08] bg-[#131318] p-1 shadow-obsidian md:hidden">
+            <button
+              type="button"
+              onClick={() => setActiveTab("extract")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
+                activeTab === "extract"
+                  ? "bg-white/10 text-white"
+                  : "text-zinc-400 hover:text-zinc-200"
+              }`}
+            >
+              <FileCode2 className="h-3.5 w-3.5" />
+              Extractor 0-Tokens
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("chat")}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition ${
+                activeTab === "chat"
+                  ? "bg-white/10 text-white"
+                  : "text-zinc-400 hover:text-zinc-200"
+              }`}
+            >
+              <MessageSquareText className="h-3.5 w-3.5" />
+              Chat RAG ({indexedCount})
+            </button>
+          </div>
+
+          {/* Workspace Header */}
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-white/[0.08] pb-5">
+            <div>
+              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                {activeTab === "extract"
+                  ? "Pipeline de extracción local"
+                  : "Consulta vectorial multi-tenant"}
+              </p>
+              <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-100">
+                {activeTab === "extract"
+                  ? "Extractor 0-Tokens"
+                  : "Preguntar a mis documentos"}
+              </h1>
+              <p className="mt-1 text-xs text-zinc-400">
+                {activeTab === "extract"
+                  ? "Normaliza documentos corporativos a Markdown estructurado antes de enviarlos a un LLM."
+                  : "Recupera Top-4 fragmentos en pgvector aislados por usuario con citas verificables."}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {activeTab === "extract" && documents.length > 0 && (
+                <div className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs">
+                  <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+                  <span className="text-emerald-200">
+                    Ahorro acumulado:{" "}
+                    <strong className="font-mono font-semibold tabular-nums text-emerald-300">
+                      {totalSavedTokens.toLocaleString()}
+                    </strong>{" "}
+                    tokens
+                  </span>
+                </div>
+              )}
+
+              {activeTab === "chat" && (
+                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#131318] px-3 py-1.5 text-xs text-zinc-300 shadow-obsidian">
+                  <Database className="h-3.5 w-3.5 text-sky-400" />
+                  <span className="font-mono tabular-nums text-white">
+                    {indexedCount}/{documents.length}
+                  </span>
+                  <span>documentos indexados</span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Active Workspace Content */}
+          <div className="space-y-5">
             {activeTab === "extract" ? (
               <>
                 <FileDropzone
@@ -276,26 +393,26 @@ export default function DashboardPage() {
                     />
                   </div>
                 ) : (
-                  <div className="bg-editorial-grid-light rounded-2xl border border-zinc-200/90 bg-white p-10 text-center shadow-editorial">
-                    <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-zinc-500">
+                  <div className="bg-vault-dots rounded-2xl border border-white/[0.08] bg-[#131318] p-10 text-center shadow-obsidian">
+                    <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#0B0B0E] text-emerald-400">
                       <Shield className="h-5 w-5" />
                     </div>
-                    <h2 className="mt-4 text-sm font-semibold tracking-tight text-zinc-950">
+                    <h2 className="mt-4 text-sm font-semibold tracking-tight text-zinc-100">
                       Listo para optimizar tu primer documento
                     </h2>
-                    <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-zinc-500">
+                    <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-zinc-400">
                       Sube un archivo PDF, DOCX, XLSX o PPTX para convertirlo en
                       Markdown limpio con 0 tokens de IA y medir el ahorro real
-                      con <code className="font-mono text-zinc-700">tiktoken</code>.
+                      con <code className="font-mono text-zinc-200">tiktoken</code>.
                     </p>
-                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-zinc-600">
-                      <span className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1">
+                    <div className="mt-5 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-zinc-300">
+                      <span className="rounded-lg border border-white/10 bg-[#0B0B0E] px-2.5 py-1">
                         1. Validación Magic Bytes
                       </span>
-                      <span className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1">
+                      <span className="rounded-lg border border-white/10 bg-[#0B0B0E] px-2.5 py-1">
                         2. Parseo 0-Tokens
                       </span>
-                      <span className="rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1">
+                      <span className="rounded-lg border border-white/10 bg-[#0B0B0E] px-2.5 py-1">
                         3. Indexación RAG
                       </span>
                     </div>
@@ -311,18 +428,18 @@ export default function DashboardPage() {
             )}
           </div>
 
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-20">
-              <DocumentHistory
-                documents={documents}
-                selectedId={selectedDoc?.id ?? null}
-                onSelect={handleSelectDocument}
-                onDelete={handleDeleteDocument}
-              />
-            </div>
+          {/* Mobile / Tablet Vault History Card */}
+          <div className="mt-6 lg:hidden">
+            <DocumentHistory
+              variant="card"
+              documents={documents}
+              selectedId={selectedDoc?.id ?? null}
+              onSelect={handleSelectDocument}
+              onDelete={handleDeleteDocument}
+            />
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

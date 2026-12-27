@@ -13,9 +13,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DocVault AI — Extractor Multi-formato y Optimización de Tokens",
+  title: "DocVault AI — Extractor 0-Tokens y RAG Privado Multi-Tenant",
   description:
-    "Convierte PDF, DOCX, XLSX y PPTX en Markdown limpio con 0 tokens de IA y aislamiento multi-tenant.",
+    "Convierte PDF, DOCX, XLSX y PPTX en Markdown limpio con 0 tokens de IA, ahorro medido con tiktoken y asistente RAG privado sobre pgvector.",
 };
 
 export default function RootLayout({
@@ -25,7 +25,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="min-h-screen font-sans antialiased">{children}</body>
+      <body className="min-h-screen bg-[#F9F9F8] font-sans text-zinc-950 antialiased selection:bg-zinc-900 selection:text-white">
+        {children}
+      </body>
     </html>
   );
 }

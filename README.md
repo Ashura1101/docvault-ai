@@ -4,6 +4,18 @@
 
 ---
 
+## Live Demo (Producción)
+
+| Servicio | URL | Stack |
+| :--- | :--- | :--- |
+| **Frontend (Vercel)** | https://docvault-ai-five.vercel.app | Next.js 15 + React 19 + TypeScript + Tailwind CSS |
+| **Backend API (Render)** | https://docvault-ai-api.onrender.com ([Swagger `/docs`](https://docvault-ai-api.onrender.com/docs)) | Python 3.11 + FastAPI + Docker |
+| **Base de Datos** | Supabase PostgreSQL | `pgvector` + Row Level Security (RLS) |
+
+> *Nota:* El backend en Render utiliza el plan gratuito, por lo que la primera petición tras un periodo de inactividad puede tardar ~30–50 segundos mientras el contenedor despierta (*cold start*).
+
+---
+
 ## Arquitectura del Sistema
 
 ```mermaid

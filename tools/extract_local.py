@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import os
 from pathlib import Path
 import subprocess
@@ -19,11 +20,13 @@ os.environ.setdefault(
     "local-offline-cli-placeholder-key-not-used-for-auth",
 )
 
-from app.services.extractor import ExtractionError, extract_document  # noqa: E402
+from app.services.extractor import ExtractionError, ExtractionResult, extract_document  # noqa: E402
 
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".pptx"}
 ZIP_MAGIC = b"PK\x03\x04"
 PDF_MAGIC = b"%PDF-"
+MAX_CLIPBOARD_CHARS = 500_000
+LARGE_CONTEXT_WARNING_TOKENS = 100_000
 
 
 def _format_bytes(size: int) -> str:
@@ -102,34 +105,166 @@ def _validate_local_file(path: Path) -> tuple[str, bytes]:
     return file_type, content
 
 
-def process_file(
-    input_path: Path,
-    out_dir: Path | None = None,
-    copy_to_clipboard: bool = False,
-) -> Path:
+def _extract_one(input_path: Path) -> tuple[int, ExtractionResult]:
     file_type, content = _validate_local_file(input_path)
-    result = extract_document(file_type, content)
+    return len(content), extract_document(file_type, content)
 
-    target_dir = out_dir if out_dir is not None else input_path.parent
+
+def _choose_multi_mode(file_count: int, combine_flag: bool, separate_flag: bool) -> bool:
+    """Return True for combined output, False for separate .md files."""
+    if combine_flag:
+        return True
+    if separate_flag:
+        return False
+    if not sys.stdin or not sys.stdin.isatty():
+        return True
+
+    print(f"\nHas seleccionado {file_count} archivos. ¿Cómo deseas guardar el Markdown?")
+    print("  [1] Un único archivo .md combinado (recomendado para subir juntos a una IA)")
+    print("  [2] Archivos .md separados (uno por documento)")
+    while True:
+        choice = input("Elige una opción [1]: ").strip()
+        if choice in ("", "1"):
+            return True
+        if choice == "2":
+            return False
+        print("Opción inválida. Escribe 1 o 2.")
+
+
+def _resolve_combined_output_path(target_dir: Path, doc_count: int) -> Path:
+    base_name = f"DocVault_Combinado_{doc_count}_archivos"
+    candidate = target_dir / f"{base_name}.md"
+    if not candidate.exists():
+        return candidate
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    return target_dir / f"{base_name}_{stamp}.md"
+
+
+def process_separate(
+    paths: list[Path],
+    out_dir: Path | None = None,
+    no_clipboard: bool = False,
+) -> int:
+    failures = 0
+    copy_single = (len(paths) == 1) and (not no_clipboard)
+
+    for input_path in paths:
+        try:
+            size_bytes, result = _extract_one(input_path)
+            target_dir = out_dir if out_dir is not None else input_path.parent
+            target_dir.mkdir(parents=True, exist_ok=True)
+            output_path = target_dir / f"{input_path.stem}.md"
+            output_path.write_text(result.clean_markdown, encoding="utf-8")
+
+            print(f"\n[OK] {input_path.name} ({_format_bytes(size_bytes)})")
+            print(f"     Markdown generado : {output_path}")
+            print(
+                f"     Tokens limpios    : {result.clean_token_count:,} "
+                f"(Bruto: {result.raw_token_count:,})"
+            )
+            print(
+                f"     Tokens ahorrados  : {result.estimated_tokens_saved:,} "
+                f"(-{result.savings_percentage}%)"
+            )
+
+            if copy_single and _copy_file_to_windows_clipboard(output_path):
+                print("     Portapapeles      : Copiado automáticamente (listo para Ctrl+V)")
+        except (ValueError, ExtractionError) as exc:
+            failures += 1
+            print(f"\n[ERROR] {input_path.name}: {exc}")
+        except Exception as exc:
+            failures += 1
+            print(f"\n[ERROR] {input_path.name}: Error inesperado ({exc})")
+
+    return failures
+
+
+def process_combined(
+    paths: list[Path],
+    out_dir: Path | None = None,
+    no_clipboard: bool = False,
+) -> int:
+    failures = 0
+    extracted_items: list[tuple[Path, int, ExtractionResult]] = []
+
+    for input_path in paths:
+        try:
+            size_bytes, result = _extract_one(input_path)
+            extracted_items.append((input_path, size_bytes, result))
+            print(
+                f"[OK] {input_path.name} ({_format_bytes(size_bytes)}) -> "
+                f"{result.clean_token_count:,} tokens limpios "
+                f"(-{result.savings_percentage}%)"
+            )
+        except (ValueError, ExtractionError) as exc:
+            failures += 1
+            print(f"[ERROR] {input_path.name}: {exc}")
+        except Exception as exc:
+            failures += 1
+            print(f"[ERROR] {input_path.name}: Error inesperado ({exc})")
+
+    if not extracted_items:
+        return failures or 1
+
+    total_bytes = sum(item[1] for item in extracted_items)
+    total_clean_tokens = sum(item[2].clean_token_count for item in extracted_items)
+    total_raw_tokens = sum(item[2].raw_token_count for item in extracted_items)
+    total_saved = max(0, total_raw_tokens - total_clean_tokens)
+    savings_pct = (
+        round((total_saved / total_raw_tokens) * 100, 1)
+        if total_raw_tokens > 0
+        else 0.0
+    )
+
+    toc_lines = [
+        f"{idx}. `{path.name}` — {res.clean_token_count:,} tokens limpios"
+        for idx, (path, _, res) in enumerate(extracted_items, start=1)
+    ]
+    sections = [
+        f"## Documento {idx}: {path.name}\n\n{res.clean_markdown}"
+        for idx, (path, _, res) in enumerate(extracted_items, start=1)
+    ]
+
+    combined_markdown = (
+        f"# DocVault AI — Paquete Combinado ({len(extracted_items)} documentos)\n\n"
+        f"- **Tokens limpios totales:** {total_clean_tokens:,}\n"
+        f"- **Tokens brutos totales:** {total_raw_tokens:,}\n"
+        f"- **Tokens ahorrados:** {total_saved:,} (-{savings_pct}%)\n\n"
+        f"### Índice de documentos\n"
+        + "\n".join(toc_lines)
+        + "\n\n---\n\n"
+        + "\n\n---\n\n".join(sections)
+        + "\n"
+    )
+
+    target_dir = out_dir if out_dir is not None else extracted_items[0][0].parent
     target_dir.mkdir(parents=True, exist_ok=True)
-    output_path = target_dir / f"{input_path.stem}.md"
-    output_path.write_text(result.clean_markdown, encoding="utf-8")
+    output_path = _resolve_combined_output_path(target_dir, len(extracted_items))
+    output_path.write_text(combined_markdown, encoding="utf-8")
 
-    print(f"\n[OK] {input_path.name} ({_format_bytes(len(content))})")
-    print(f"     Markdown generado : {output_path}")
-    print(
-        f"     Tokens limpios    : {result.clean_token_count:,} "
-        f"(Bruto: {result.raw_token_count:,})"
-    )
-    print(
-        f"     Tokens ahorrados  : {result.estimated_tokens_saved:,} "
-        f"(-{result.savings_percentage}%)"
-    )
+    print("\n============================================================")
+    print(f"[RESUMEN COMBINADO] {len(extracted_items)} documentos ({_format_bytes(total_bytes)})")
+    print(f"  Archivo único   : {output_path}")
+    print(f"  Tokens limpios  : {total_clean_tokens:,} (Bruto: {total_raw_tokens:,})")
+    print(f"  Tokens ahorrados: {total_saved:,} (-{savings_pct}%)")
 
-    if copy_to_clipboard and _copy_file_to_windows_clipboard(output_path):
-        print("     Portapapeles      : Copiado automáticamente (listo para Ctrl+V)")
+    if total_clean_tokens > LARGE_CONTEXT_WARNING_TOKENS:
+        print(
+            "  [AVISO] Supera ~100k tokens; para preguntas puntuales conviene dividirlo "
+            "o usar Chat RAG Privado."
+        )
 
-    return output_path
+    if not no_clipboard:
+        if len(combined_markdown) <= MAX_CLIPBOARD_CHARS:
+            if _copy_file_to_windows_clipboard(output_path):
+                print("  Portapapeles    : Copiado automáticamente (listo para Ctrl+V)")
+        else:
+            print(
+                "  Portapapeles    : Archivo muy largo para portapapeles; "
+                "adjunta el .md directamente a tu IA."
+            )
+
+    return failures
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -147,10 +282,21 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Carpeta opcional donde guardar los archivos .md generados.",
     )
+    mode_group = parser.add_mutually_exclusive_group()
+    mode_group.add_argument(
+        "--combine",
+        action="store_true",
+        help="Combinar múltiples archivos en un único .md con índice.",
+    )
+    mode_group.add_argument(
+        "--separate",
+        action="store_true",
+        help="Guardar un archivo .md separado por cada documento.",
+    )
     parser.add_argument(
         "--no-clipboard",
         action="store_true",
-        help="No copiar automáticamente al portapapeles cuando se procesa un único archivo.",
+        help="No copiar automáticamente al portapapeles.",
     )
     args = parser.parse_args(argv)
 
@@ -159,17 +305,18 @@ def main(argv: list[str] | None = None) -> int:
         print("No se seleccionó ningún archivo.")
         return 0
 
-    failures = 0
-    copy_single = (len(paths) == 1) and (not args.no_clipboard)
-    for path in paths:
-        try:
-            process_file(path, out_dir=args.out_dir, copy_to_clipboard=copy_single)
-        except (ValueError, ExtractionError) as exc:
-            failures += 1
-            print(f"\n[ERROR] {path.name}: {exc}")
-        except Exception as exc:
-            failures += 1
-            print(f"\n[ERROR] {path.name}: Error inesperado ({exc})")
+    if len(paths) == 1:
+        failures = process_separate(paths, out_dir=args.out_dir, no_clipboard=args.no_clipboard)
+    else:
+        combine = _choose_multi_mode(len(paths), args.combine, args.separate)
+        if combine:
+            failures = process_combined(
+                paths, out_dir=args.out_dir, no_clipboard=args.no_clipboard
+            )
+        else:
+            failures = process_separate(
+                paths, out_dir=args.out_dir, no_clipboard=args.no_clipboard
+            )
 
     return 1 if failures else 0
 

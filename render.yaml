@@ -2,6 +2,7 @@ services:
   - type: web
     name: docvault-ai-api
     runtime: docker
+    plan: free
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
@@ -27,6 +28,6 @@ services:
       - key: EMBEDDING_DIMENSIONS
         value: "768"
       - key: GROQ_API_KEY
-        sync: false
+        value: ""
       - key: GROQ_MODEL
         value: llama-3.3-70b-versatile

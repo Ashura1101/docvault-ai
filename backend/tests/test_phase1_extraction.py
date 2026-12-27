@@ -188,3 +188,70 @@ def test_extract_rate_limit_returns_429(client):
     )
     assert limited.status_code == 429
     assert "retry-after" in limited.headers
+
+
+def test_auth_remember_me_and_sliding_refresh(client):
+    from datetime import datetime, timedelta, timezone
+    import jwt
+
+    from app.core.config import get_settings
+    from app.core.security import decode_access_token
+
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "email": "sliding@example.com",
+            "password": "Password123!",
+            "remember_me": True,
+        },
+    )
+    assert reg.status_code == 201
+    token_3d = reg.json()["access_token"]
+    payload_3d = decode_access_token(token_3d)
+    assert payload_3d["rem"] is True
+    assert (payload_3d["exp"] - payload_3d["iat"]) == 60 * 60 * 24 * 3
+
+    login_short = client.post(
+        "/api/auth/login",
+        json={
+            "email": "sliding@example.com",
+            "password": "Password123!",
+            "remember_me": False,
+        },
+    )
+    assert login_short.status_code == 200
+    payload_1h = decode_access_token(login_short.json()["access_token"])
+    assert payload_1h["rem"] is False
+    assert (payload_1h["exp"] - payload_1h["iat"]) == 60 * 60
+
+    refreshed = client.post(
+        "/api/auth/refresh",
+        headers={"Authorization": f"Bearer {token_3d}"},
+    )
+    assert refreshed.status_code == 200
+    refreshed_data = refreshed.json()
+    assert refreshed_data["user"]["email"] == "sliding@example.com"
+    refreshed_payload = decode_access_token(refreshed_data["access_token"])
+    assert refreshed_payload["rem"] is True
+    assert (refreshed_payload["exp"] - refreshed_payload["iat"]) == 60 * 60 * 24 * 3
+
+    unauth = client.post("/api/auth/refresh")
+    assert unauth.status_code == 401
+
+    settings = get_settings()
+    expired_token = jwt.encode(
+        {
+            "sub": payload_3d["sub"],
+            "email": payload_3d["email"],
+            "rem": True,
+            "iat": datetime.now(timezone.utc) - timedelta(days=4),
+            "exp": datetime.now(timezone.utc) - timedelta(days=1),
+        },
+        settings.jwt_secret_key,
+        algorithm=settings.jwt_algorithm,
+    )
+    expired_resp = client.post(
+        "/api/auth/refresh",
+        headers={"Authorization": f"Bearer {expired_token}"},
+    )
+    assert expired_resp.status_code == 401

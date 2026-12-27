@@ -99,6 +99,7 @@ ContextLite/
 | `GET` | `/api/health` | Estado del servicio | Público |
 | `POST` | `/api/auth/register` | Registro de usuario | Rate Limit |
 | `POST` | `/api/auth/login` | Inicio de sesión (JWT) | Rate Limit |
+| `POST` | `/api/auth/refresh` | Renovar sesión deslizante (hasta 3 días de inactividad) | JWT + Rate Limit |
 | `GET` | `/api/auth/me` | Perfil autenticado | JWT |
 | `POST` | `/api/documents/extract` | Validar, extraer Markdown 0-tokens y auto-indexar | JWT + RLS + Rate Limit |
 | `POST` | `/api/documents/{id}/index` | Generar/regenerar chunks + embeddings `pgvector` | JWT + RLS + Rate Limit |
@@ -147,7 +148,20 @@ Abre `http://localhost:3000`.
 
 ---
 
-## Pruebas Automatizadas (14/14)
+## Uso Local Offline (PDFs > 10 MB, sin servidor)
+
+Si necesitas extraer Markdown limpio de documentos pesados en tu PC sin depender de Render/Supabase ni del tope web de 10 MB:
+
+- **Opción rápida (Windows):** haz doble clic en [`tools/Extraer_Markdown_Local.bat`](tools/Extraer_Markdown_Local.bat) para elegir tus archivos, o arrastra un PDF/DOCX/XLSX/PPTX encima del `.bat`. Generará el `.md` en la misma carpeta y, si es un solo archivo, lo copiará automáticamente al portapapeles.
+- **Por consola:**
+
+```powershell
+.\backend\.venv\Scripts\python.exe tools\extract_local.py "ruta\a\tu_documento.pdf"
+```
+
+---
+
+## Pruebas Automatizadas (15/15)
 
 ```powershell
 cd backend

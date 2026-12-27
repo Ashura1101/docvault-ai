@@ -26,17 +26,32 @@ export class ApiError extends Error {
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(TOKEN_STORAGE_KEY);
+  return (
+    window.sessionStorage.getItem(TOKEN_STORAGE_KEY) ||
+    window.localStorage.getItem(TOKEN_STORAGE_KEY)
+  );
 }
 
-export function setStoredToken(token: string): void {
+export function isPersistentSession(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.localStorage.getItem(TOKEN_STORAGE_KEY) !== null;
+}
+
+export function setStoredToken(token: string, persist = true): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+  if (persist) {
+    window.localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  } else {
+    window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+  }
 }
 
 export function clearStoredToken(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+  window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
 }
 
 async function request<T>(
@@ -82,23 +97,38 @@ async function request<T>(
   return (await response.json()) as T;
 }
 
-export async function register(email: string, password: string): Promise<TokenResponse> {
+export async function register(
+  email: string,
+  password: string,
+  rememberMe = true
+): Promise<TokenResponse> {
   const res = await request<TokenResponse>("/api/auth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, remember_me: rememberMe }),
   });
-  setStoredToken(res.access_token);
+  setStoredToken(res.access_token, rememberMe);
   return res;
 }
 
-export async function login(email: string, password: string): Promise<TokenResponse> {
+export async function login(
+  email: string,
+  password: string,
+  rememberMe = true
+): Promise<TokenResponse> {
   const res = await request<TokenResponse>("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, remember_me: rememberMe }),
   });
-  setStoredToken(res.access_token);
+  setStoredToken(res.access_token, rememberMe);
+  return res;
+}
+
+export async function refreshSession(): Promise<TokenResponse> {
+  const persist = isPersistentSession();
+  const res = await request<TokenResponse>("/api/auth/refresh", { method: "POST" }, true);
+  setStoredToken(res.access_token, persist);
   return res;
 }
 

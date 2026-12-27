@@ -26,6 +26,7 @@ export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -39,9 +40,9 @@ export function AuthForm({ mode }: AuthFormProps) {
 
     try {
       if (isRegister) {
-        await register(email.trim(), password);
+        await register(email.trim(), password, rememberMe);
       } else {
-        await login(email.trim(), password);
+        await login(email.trim(), password, rememberMe);
       }
       router.push("/");
     } catch (err) {
@@ -296,6 +297,23 @@ export function AuthForm({ mode }: AuthFormProps) {
                   </button>
                 </div>
               </div>
+
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/[0.08] bg-[#0B0B0E]/80 px-3 py-2.5 transition hover:border-white/15">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="mt-0.5 h-3.5 w-3.5 rounded border-white/20 bg-[#09090B] text-emerald-500 accent-emerald-500"
+                />
+                <span className="leading-tight">
+                  <span className="block text-xs font-medium text-zinc-200">
+                    Mantener sesión iniciada (3 días de inactividad)
+                  </span>
+                  <span className="mt-0.5 block text-[11px] text-zinc-500">
+                    Se renueva automáticamente cada vez que vuelves a usar la app.
+                  </span>
+                </span>
+              </label>
 
               {error && (
                 <div

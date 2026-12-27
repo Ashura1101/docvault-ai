@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Database,
@@ -28,6 +28,7 @@ import {
   getMe,
   getStoredToken,
   listDocuments,
+  refreshSession,
 } from "@/lib/api";
 import type { DocumentDetail, DocumentSummary, User } from "@/lib/types";
 
@@ -40,6 +41,7 @@ export default function DashboardPage() {
   const [isExtracting, setIsExtracting] = useState(false);
   const [extractError, setExtractError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<"extract" | "chat">("extract");
+  const lastRefreshAtRef = useRef<number>(0);
 
   const loadHistory = useCallback(async (preferredDocId?: string) => {
     const list = await listDocuments();
@@ -65,7 +67,21 @@ export default function DashboardPage() {
       }
 
       try {
-        const profile = await getMe();
+        let profile: User;
+        try {
+          const refreshed = await refreshSession();
+          profile = refreshed.user;
+          lastRefreshAtRef.current = Date.now();
+        } catch (refreshErr) {
+          if (
+            refreshErr instanceof ApiError &&
+            (refreshErr.status === 404 || refreshErr.status === 405)
+          ) {
+            profile = await getMe();
+          } else {
+            throw refreshErr;
+          }
+        }
         if (!active) return;
         setUser(profile);
         await loadHistory();
@@ -85,6 +101,30 @@ export default function DashboardPage() {
       active = false;
     };
   }, [loadHistory, router]);
+
+  useEffect(() => {
+    const REFRESH_INTERVAL_MS = 30 * 60 * 1000;
+
+    async function handleVisibilityChange() {
+      if (document.visibilityState !== "visible") return;
+      if (!getStoredToken()) return;
+      if (Date.now() - lastRefreshAtRef.current < REFRESH_INTERVAL_MS) return;
+
+      try {
+        await refreshSession();
+        lastRefreshAtRef.current = Date.now();
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 401) {
+          router.replace("/login");
+        }
+      }
+    }
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [router]);
 
   async function handleFileSelected(file: File) {
     setExtractError(null);

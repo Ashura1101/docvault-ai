@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     jwt_secret_key: str
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 60
+    jwt_remember_me_expire_minutes: int = 60 * 24 * 3  # 3 days sliding session
 
     cors_origins: str = "http://localhost:3000"
 

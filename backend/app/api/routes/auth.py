@@ -1,13 +1,19 @@
 """User registration, login, and profile endpoints."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import _bearer_scheme, get_current_user
 from app.core.database import get_db
 from app.core.rate_limit import auth_rate_limiter
-from app.core.security import create_access_token, hash_password, verify_password
+from app.core.security import (
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    verify_password,
+)
 from app.models.user import User
 from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserResponse
 
@@ -38,7 +44,7 @@ def register_user(payload: RegisterRequest, db: Session = Depends(get_db)) -> To
     db.commit()
     db.refresh(user)
 
-    token = create_access_token(user.id, user.email)
+    token = create_access_token(user.id, user.email, remember_me=payload.remember_me)
     return TokenResponse(access_token=token, user=UserResponse.model_validate(user))
 
 
@@ -57,8 +63,31 @@ def login_user(payload: LoginRequest, db: Session = Depends(get_db)) -> TokenRes
             detail="Invalid email or password.",
         )
 
-    token = create_access_token(user.id, user.email)
+    token = create_access_token(user.id, user.email, remember_me=payload.remember_me)
     return TokenResponse(access_token=token, user=UserResponse.model_validate(user))
+
+
+@router.post(
+    "/refresh",
+    response_model=TokenResponse,
+    dependencies=[Depends(auth_rate_limiter)],
+)
+def refresh_session(
+    current_user: User = Depends(get_current_user),
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_scheme),
+) -> TokenResponse:
+    """Slide the active JWT expiration window forward when the user returns."""
+    remember_me = True
+    if credentials and credentials.credentials:
+        payload = decode_access_token(credentials.credentials)
+        remember_me = bool(payload.get("rem", True))
+
+    new_token = create_access_token(
+        current_user.id,
+        current_user.email,
+        remember_me=remember_me,
+    )
+    return TokenResponse(access_token=new_token, user=UserResponse.model_validate(current_user))
 
 
 @router.get("/me", response_model=UserResponse)

@@ -25,14 +25,24 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
-def create_access_token(user_id: UUID, email: str) -> str:
+def create_access_token(
+    user_id: UUID,
+    email: str,
+    remember_me: bool = True,
+) -> str:
     """Create a signed JWT access token for an authenticated user."""
     settings = get_settings()
     now = datetime.now(timezone.utc)
-    expires_at = now + timedelta(minutes=settings.jwt_access_token_expire_minutes)
+    expire_minutes = (
+        settings.jwt_remember_me_expire_minutes
+        if remember_me
+        else settings.jwt_access_token_expire_minutes
+    )
+    expires_at = now + timedelta(minutes=expire_minutes)
     payload: dict[str, Any] = {
         "sub": str(user_id),
         "email": email,
+        "rem": bool(remember_me),
         "iat": now,
         "exp": expires_at,
     }

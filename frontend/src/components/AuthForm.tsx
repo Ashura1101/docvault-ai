@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -16,7 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { ApiError, login, register } from "@/lib/api";
+import { ApiError, getMe, getStoredToken, login, register } from "@/lib/api";
 
 interface AuthFormProps {
   mode: "login" | "register";
@@ -30,8 +30,34 @@ export function AuthForm({ mode }: AuthFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
 
   const isRegister = mode === "register";
+
+  useEffect(() => {
+    let active = true;
+
+    async function verifyExistingSession() {
+      const token = getStoredToken();
+      if (!token) {
+        if (active) setCheckingSession(false);
+        return;
+      }
+
+      try {
+        await getMe();
+        if (!active) return;
+        router.replace("/");
+      } catch {
+        if (active) setCheckingSession(false);
+      }
+    }
+
+    verifyExistingSession();
+    return () => {
+      active = false;
+    };
+  }, [router]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -54,6 +80,20 @@ export function AuthForm({ mode }: AuthFormProps) {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#09090B]">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/15 text-emerald-400 shadow-obsidian">
+          <ShieldCheck className="h-5 w-5" />
+        </div>
+        <div className="flex items-center gap-2 text-xs font-medium text-zinc-400">
+          <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-400" />
+          Verificando sesión guardada...
+        </div>
+      </div>
+    );
   }
 
   return (
